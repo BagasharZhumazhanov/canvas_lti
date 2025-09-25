@@ -101,3 +101,35 @@ def test_view(request):
         'today': timezone.now().strftime('%B %d, %Y')
     }
     return render(request, 'lti_attendance/dashboard.html', context)
+
+def lti_config_xml(request):
+    """Возвращает XML конфигурацию для Canvas"""
+    xml_content = """<?xml version="1.0" encoding="UTF-8"?>
+<cartridge_basiclti_link xmlns="http://www.imsglobal.org/xsd/imslticc_v1p0"
+    xmlns:blti="http://www.imsglobal.org/xsd/imsbasiclti_v1p0"
+    xmlns:lticm="http://www.imsglobal.org/xsd/imslticm_v1p0"
+    xmlns:lticp="http://www.imsglobal.org/xsd/imslticp_v1p0">
+    
+    <blti:title>Attendance Tool</blti:title>
+    <blti:description>Automated attendance tracking tool</blti:description>
+    <blti:launch_url>https://ваш-домен.com/lti/launch/</blti:launch_url>
+    
+    <blti:extensions platform="canvas.instructure.com">
+        <lticm:property name="tool_id">attendance_tool</lticm:property>
+        <lticm:property name="privacy_level">public</lticm:property>
+        
+        <lticm:options name="course_navigation">
+            <lticm:property name="url">https://ваш-домен.com/lti/launch/</lticm:property>
+            <lticm:property name="text">Attendance</lticm:property>
+            <lticm:property name="visibility">public</lticm:property>
+        </lticm:options>
+    </blti:extensions>
+    
+    <blti:custom>
+        <lticm:property name="canvas_course_id">$Canvas.course.id</lticm:property>
+        <lticm:property name="canvas_user_id">$Canvas.user.id</lticm:property>
+        <lticm:property name="canvas_user_name">$Canvas.user.name</lticm:property>
+    </blti:custom>
+</cartridge_basiclti_link>"""
+    
+    return HttpResponse(xml_content, content_type='application/xml')
